@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98959171613",
+    "project_id": "matjar-e1f2d",
+    "storage_bucket": "matjar-e1f2d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98959171613:android:a33c46799690e35b84a6f4",
+        "android_client_info": {
+          "package_name": "com.example.shopmate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAxNNNV7eQ3P0RdtFDB-VkAeNDgZjtbsKU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

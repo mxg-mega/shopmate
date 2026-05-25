@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shopmate/src/features/auth/presentation/login_page.dart';
+import 'package:shopmate/src/features/auth/presentation/profile_page.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/auth/models/app_user.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
@@ -8,8 +10,6 @@ import '../../features/orders/presentation/admin_orders_screen.dart';
 import '../../features/admin/presentation/admin_listings_screen.dart';
 import '../../features/business_owner/presentation/business_owner_products_screen.dart';
 import '../../features/orders/presentation/customer_orders_screen.dart';
-import '../../features/auth/presentation/login_screen.dart';
-import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/widgets/phone_verification_dialog.dart';
 
 class MainScaffold extends ConsumerStatefulWidget {
@@ -27,22 +27,22 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     final user = ref.watch(authStateProvider);
 
     if (user == null) {
-      return const LoginScreen();
+      return const LoginPage();
     }
 
     final isAdmin = user.role == UserRole.admin;
-    final isBusinessOwner = user.role == UserRole.business_owner;
+    final isBusinessOwner = user.role == UserRole.shopOwner;
 
     final customerScreens = [
       const CatalogScreen(),
       const CustomerOrdersScreen(),
-      const ProfileScreen(),
+      const ProfilePage(),
     ];
 
     final businessOwnerScreens = [
       const BusinessOwnerProductsScreen(),
       const CatalogScreen(),
-      const ProfileScreen(),
+      const ProfilePage(),
     ];
 
     final adminScreens = [
@@ -72,29 +72,32 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       body: Column(
         children: [
           if (!isAdmin && !user.isPhoneVerified && !isBusinessOwner)
-            Container(
-              color: Colors.orange[100],
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text(
-                      'Please verify your phone number to place orders.',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            SizedBox(
+              width: double.infinity,
+              child: Container(
+                color: Colors.orange[100],
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Please verify your phone number to place orders.',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => const PhoneVerificationDialog(),
-                      );
-                    },
-                    child: const Text('Verify Now'),
-                  ),
-                ],
+                    TextButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) => const PhoneVerificationDialog(),
+                        );
+                      },
+                      child: const Text('Verify Now'),
+                    ),
+                  ],
+                ),
               ),
             ),
           Expanded(child: screens[_currentIndex]),

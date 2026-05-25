@@ -22,7 +22,7 @@ class _PriceUpdateSheetState extends ConsumerState<PriceUpdateSheet> {
   @override
   void initState() {
     super.initState();
-    _marketBaseController = TextEditingController(text: widget.product.marketBasePrice.toStringAsFixed(0));
+    _marketBaseController = TextEditingController(text: widget.product.marketPrice.toStringAsFixed(0));
     _retailController = TextEditingController(text: widget.product.retailPrice.toStringAsFixed(0));
     _wholesaleController = TextEditingController(text: widget.product.wholesalePrice.toStringAsFixed(0));
   }
@@ -48,7 +48,7 @@ class _PriceUpdateSheetState extends ConsumerState<PriceUpdateSheet> {
   }
 
   Future<void> _syncToMarket() async {
-    final base = double.tryParse(_marketBaseController.text) ?? widget.product.marketBasePrice;
+    final base = double.tryParse(_marketBaseController.text) ?? widget.product.marketPrice;
     final retail = double.tryParse(_retailController.text) ?? widget.product.retailPrice;
     final wholesale = double.tryParse(_wholesaleController.text) ?? widget.product.wholesalePrice;
 

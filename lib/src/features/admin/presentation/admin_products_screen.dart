@@ -110,7 +110,7 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
                 subtitle: Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Base: ${formatNaira(product.marketBasePrice)}\nRetail: ${formatNaira(product.retailPrice)} | W/S: ${formatNaira(product.wholesalePrice)}',
+                    'Base: ${formatNaira(product.marketPrice)}\nRetail: ${formatNaira(product.retailPrice)} | W/S: ${formatNaira(product.wholesalePrice)}',
                     style: TextStyle(color: Colors.green[800], height: 1.4),
                   ),
                 ),

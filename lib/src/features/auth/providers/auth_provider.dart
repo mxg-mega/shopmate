@@ -35,6 +35,7 @@ class AuthState extends _$AuthState {
   Future<void> _fetchAndSyncUser(firebase_auth.User user) async {
     final appUser = await ref.read(userRepositoryProvider).getUser(user.uid);
     final hasPhone = user.phoneNumber != null && user.phoneNumber!.isNotEmpty;
+    final now = DateTime.now();
 
     if (appUser != null) {
       // Update phone verification status if it changed
@@ -42,8 +43,9 @@ class AuthState extends _$AuthState {
         final updatedUser = appUser.copyWith(
           isPhoneVerified: hasPhone,
           phoneNumber: user.phoneNumber,
+          updatedAt: now,
         );
-        await ref.read(userRepositoryProvider).createUserProfile(updatedUser);
+        await ref.read(userRepositoryProvider).updateUser(updatedUser);
         state = updatedUser;
       } else {
         state = appUser;
@@ -57,6 +59,9 @@ class AuthState extends _$AuthState {
         phoneNumber: user.phoneNumber,
         isPhoneVerified: hasPhone,
         role: UserRole.customer,
+        isVerified: false,
+        createdAt: now,
+        updatedAt: now,
       );
       await ref.read(userRepositoryProvider).createUserProfile(newUser);
       state = newUser;

@@ -4,12 +4,18 @@ import 'package:intl/intl.dart';
 import '../data/order_repository.dart';
 import '../models/order.dart';
 import '../../cart/models/cart_item.dart';
+import '../../auth/providers/auth_provider.dart';
 
 class CustomerOrdersScreen extends ConsumerWidget {
   const CustomerOrdersScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authStateProvider);
+    if (user == null) {
+      return const Center(child: Text('Please log in to view your orders'));
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Orders'),
@@ -18,7 +24,7 @@ class CustomerOrdersScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: StreamBuilder<List<AppOrder>>(
-        stream: ref.watch(orderRepositoryProvider).watchOrders(),
+        stream: ref.watch(orderRepositoryProvider).watchUserOrders(user.id),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -90,7 +96,7 @@ class _OrderCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _getStatusColor(order.status).withOpacity(0.08),
+              color: _getStatusColor(order.status).withValues(alpha: 0.08),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Row(
@@ -201,6 +207,13 @@ class _OrderCard extends StatelessWidget {
           ),
         );
       case OrderStatus.pending:
+      case OrderStatus.confirmed:
+      case OrderStatus.preparing:
+      case OrderStatus.ready:
+      case OrderStatus.outForDelivery:
+      case OrderStatus.delivered:
+      case OrderStatus.cancelled:
+      case OrderStatus.sourcingAtMarket:
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -305,10 +318,26 @@ class _OrderCard extends StatelessWidget {
 
   Color _getStatusColor(OrderStatus status) {
     switch (status) {
-      case OrderStatus.pending: return Colors.orange;
-      case OrderStatus.sourcingAtMarket: return Colors.blue;
-      case OrderStatus.inTransit: return Colors.purple;
-      case OrderStatus.readyForPickup: return Colors.green;
+      case OrderStatus.pending:
+        return Colors.orange;
+      case OrderStatus.confirmed:
+        return Colors.blue;
+      case OrderStatus.preparing:
+        return Colors.indigo;
+      case OrderStatus.ready:
+        return Colors.teal;
+      case OrderStatus.outForDelivery:
+        return Colors.purple;
+      case OrderStatus.delivered:
+        return Colors.green;
+      case OrderStatus.cancelled:
+        return Colors.red;
+      case OrderStatus.sourcingAtMarket:
+        return Colors.blue;
+      case OrderStatus.inTransit:
+        return Colors.purple;
+      case OrderStatus.readyForPickup:
+        return Colors.green;
     }
   }
 
@@ -337,6 +366,36 @@ class _StatusBadge extends StatelessWidget {
         bgColor = Colors.orange[50]!;
         textColor = Colors.orange[800]!;
         icon = Icons.schedule;
+        break;
+      case OrderStatus.confirmed:
+        bgColor = Colors.blue[50]!;
+        textColor = Colors.blue[800]!;
+        icon = Icons.check_circle;
+        break;
+      case OrderStatus.preparing:
+        bgColor = Colors.indigo[50]!;
+        textColor = Colors.indigo[800]!;
+        icon = Icons.kitchen;
+        break;
+      case OrderStatus.ready:
+        bgColor = Colors.teal[50]!;
+        textColor = Colors.teal[800]!;
+        icon = Icons.inventory;
+        break;
+      case OrderStatus.outForDelivery:
+        bgColor = Colors.purple[50]!;
+        textColor = Colors.purple[800]!;
+        icon = Icons.local_shipping;
+        break;
+      case OrderStatus.delivered:
+        bgColor = Colors.green[50]!;
+        textColor = Colors.green[800]!;
+        icon = Icons.done_all;
+        break;
+      case OrderStatus.cancelled:
+        bgColor = Colors.red[50]!;
+        textColor = Colors.red[800]!;
+        icon = Icons.cancel;
         break;
       case OrderStatus.sourcingAtMarket:
         bgColor = Colors.blue[50]!;

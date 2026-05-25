@@ -11,23 +11,31 @@ class Cart extends _$Cart {
     return [];
   }
 
-  void addProduct(Product product) {
+  void addProduct(Product product, {int quantity = 1}) {
     final index = state.indexWhere((item) => item.product.id == product.id);
     if (index >= 0) {
       final item = state[index];
       state = [
         ...state.sublist(0, index),
-        item.copyWith(quantity: item.quantity + 1),
+        item.copyWith(quantity: item.quantity + quantity),
         ...state.sublist(index + 1),
       ];
     } else {
-      state = [...state, CartItem(product: product, quantity: 1)];
+      state = [
+        ...state,
+        CartItem(
+          product: product,
+          quantity: quantity,
+          priceAtAdd: product.getPriceForQuantity(quantity),
+          addedAt: DateTime.now(),
+        ),
+      ];
     }
   }
 
   void updateQuantity(String productId, int quantity) {
     if (quantity <= 0) {
-      removeProduct(productId);
+      removeItem(productId);
       return;
     }
     
@@ -42,7 +50,7 @@ class Cart extends _$Cart {
     }
   }
 
-  void removeProduct(String productId) {
+  void removeItem(String productId) {
     state = state.where((item) => item.product.id != productId).toList();
   }
   

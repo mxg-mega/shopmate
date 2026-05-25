@@ -12,6 +12,10 @@
 .swiftpm/
 migrate_working_dir/
 
+# project src file related
+lib/firebase_options.dart
+public/app/main.dart.js
+
 # IntelliJ related
 *.iml
 *.ipr

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../providers/cart_provider.dart';
 import '../logic/price_calculator.dart';
-import 'checkout_screen.dart';
 import '../../../core/utils/currency_formatter.dart';
+import '../../../core/theme/app_colors.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -20,60 +21,78 @@ class CartScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Cart'),
-        backgroundColor: const Color(0xFF2E7D32),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primaryGreen,
+        foregroundColor: AppColors.white,
       ),
       body: cartItems.isEmpty
           ? const Center(child: Text('Your cart is empty!'))
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.m),
               itemCount: cartItems.length,
               itemBuilder: (context, index) {
                 final item = cartItems[index];
                 final calc = PriceCalculator.calculate(item.product, item.quantity);
                 
                 return Card(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.m),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBorderRadius.large)),
                   elevation: 2,
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpacing.m),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Image
-                        Container(
-                           width: 70, height: 70,
-                           decoration: BoxDecoration(
-                             color: Colors.grey[200],
-                             borderRadius: BorderRadius.circular(8),
-                             image: item.product.imageUrl.isNotEmpty ? DecorationImage(
-                               image: NetworkImage(item.product.imageUrl),
-                               fit: BoxFit.cover,
-                             ) : null,
-                           ),
-                           child: item.product.imageUrl.isEmpty ? const Icon(Icons.image) : null,
+                        SizedBox(
+                          width: 70,
+                          height: 70,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.lightGray,
+                              borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+                              image: item.product.imageUrl.isNotEmpty ? DecorationImage(
+                                image: NetworkImage(item.product.imageUrl),
+                                fit: BoxFit.cover,
+                              ) : null,
+                            ),
+                            child: item.product.imageUrl.isEmpty ? const Icon(Icons.image) : null,
+                          ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.m),
                         
                         // Details
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item.product.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                              Text(
+                                item.product.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ),
                               const SizedBox(height: 4),
-                              Text('Unit Price: ${formatNaira(calc.pricePerItem)}', style: TextStyle(color: Colors.grey[700], fontSize: 13)),
+                              Text(
+                                'Unit Price: ${formatNaira(calc.pricePerItem)}',
+                                style: TextStyle(color: AppColors.darkGray, fontSize: 13),
+                              ),
                               if (calc.isWholesale) ...[
                                 const SizedBox(height: 4),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.blue[50],
-                                    borderRadius: BorderRadius.circular(4),
-                                    border: Border.all(color: Colors.blue.shade300),
+                                    color: AppColors.info.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(AppBorderRadius.small),
+                                    border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
                                   ),
-                                  child: Text('Wholesale Discount Applied', style: TextStyle(color: Colors.blue[800], fontSize: 10, fontWeight: FontWeight.bold)),
+                                  child: Text(
+                                    'Wholesale Discount Applied',
+                                    style: TextStyle(
+                                      color: AppColors.info,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ],
@@ -84,18 +103,25 @@ class CartScreen extends ConsumerWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(formatNaira(calc.totalPrice), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.green)),
+                            Text(
+                              formatNaira(calc.totalPrice),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: AppColors.primaryGreen,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             Row(
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.remove_circle, color: Colors.red),
+                                  icon: const Icon(Icons.remove_circle, color: AppColors.error),
                                   onPressed: () => ref.read(cartProvider.notifier).updateQuantity(item.product.id, item.quantity - 1),
                                   visualDensity: VisualDensity.compact,
                                 ),
                                 Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                 IconButton(
-                                  icon: const Icon(Icons.add_circle, color: Colors.green),
+                                  icon: const Icon(Icons.add_circle, color: AppColors.success),
                                   onPressed: () => ref.read(cartProvider.notifier).updateQuantity(item.product.id, item.quantity + 1),
                                   visualDensity: VisualDensity.compact,
                                 ),
@@ -110,9 +136,9 @@ class CartScreen extends ConsumerWidget {
               },
             ),
       bottomNavigationBar: cartItems.isEmpty ? null : Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -5))],
         ),
         child: SafeArea(
@@ -123,19 +149,26 @@ class CartScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Total:', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                  Text(formatNaira(cartTotal), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.green)),
+                  const Text('Total:', style: TextStyle(fontSize: 14, color: AppColors.mediumGray)),
+                  Text(
+                    formatNaira(cartTotal),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primaryGreen,
+                    ),
+                  ),
                 ],
               ),
               ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+                  context.push('/checkout');
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2E7D32),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primaryGreen,
+                  foregroundColor: AppColors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBorderRadius.large)),
                 ),
                 child: const Text('Checkout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
